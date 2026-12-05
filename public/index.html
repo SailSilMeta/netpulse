@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NetPulse · 国际网络连通性</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="progress" id="progress"><i></i></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M2 12h4l2.5-6 3.5 12 2.5-7 2 4h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="brand-text">
+      <h1>NetPulse</h1>
+      <p>国际网络连通性 · 本机探测</p>
+    </div>
+  </div>
+  <div class="top-actions">
+    <span class="run-state" id="runState"><i></i><b>待命</b></span>
+    <div class="seg" id="routeSeg" role="group" aria-label="探测线路">
+      <button class="seg-btn on" data-route="direct">直连</button>
+      <button class="seg-btn" data-route="proxy" title="经本机代理探测，结果更接近你平时上网的体感">走代理</button>
+    </div>
+    <button class="btn" id="autoBtn">自动重测</button>
+    <button class="btn" id="settingsBtn">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <circle cx="12" cy="12" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      设置
+    </button>
+    <button class="btn primary" id="runBtn">开始测试</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="ip-panel">
+    <div class="ip-lead">
+      <div class="ip-label">当前出口 IP <span class="src" id="ipSrc">本机直连</span></div>
+      <div class="ip-line">
+        <span class="ip-val" id="ipVal">检测中…</span>
+        <button class="copy" id="copyIp" title="复制 IP 地址">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="1.8"/>
+            <path d="M15 5.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h.5" stroke="currentColor" stroke-width="1.8"/>
+          </svg>
+        </button>
+      </div>
+      <div class="ip-tags" id="ipTags"><span class="tag muted">等待探测</span></div>
+      <div class="ip-sub" id="ipSub"></div>
+    </div>
+
+    <div class="ip-grid">
+      <div><span>归属地</span><b id="kvCountry">—</b></div>
+      <div><span>城市 / 区域</span><b id="kvCity">—</b></div>
+      <div><span>服务商</span><b id="kvIsp">—</b></div>
+      <div><span>网络特征</span><b id="kvType">—</b></div>
+    </div>
+
+    <div class="ip-foot">
+      <button class="link" id="ipMore">完整 IP 信息 →</button>
+    </div>
+  </section>
+
+  <section class="stats" id="overview"></section>
+
+  <section class="board speed-board" id="speedBoard">
+    <div class="board-head">
+      <div class="sp-controls">
+        <label class="pick">下载数据量
+          <select id="dlSize">
+            <option value="25" selected>25 MB · 日常</option>
+            <option value="50">50 MB · 标准</option>
+            <option value="100">100 MB · 极端链路</option>
+          </select>
+        </label>
+        <label class="pick">上传数据量
+          <select id="ulSize">
+            <option value="10" selected>10 MB · 日常</option>
+            <option value="15">15 MB · 标准</option>
+            <option value="25">25 MB · 极端链路</option>
+          </select>
+        </label>
+        <span class="sp-hint">本次约消耗 <b id="spTotal">36</b> MB 机场流量</span>
+      </div>
+      <button class="btn primary" id="spRun">开始测速</button>
+    </div>
+
+    <div class="sp-prog">
+      <div class="sp-prog-top"><span id="spStage">尚未测速</span><span class="sp-eta" id="spEta"></span><span id="spUsed">共用 0 MB</span></div>
+      <div class="sp-track"><i id="spBar"></i></div>
+    </div>
+    <div class="sp-warn" id="spWarn" hidden></div>
+
+    <div class="sp-main">
+      <div class="gauge">
+        <svg viewBox="0 0 300 200" class="gauge-svg" aria-hidden="true">
+          <path class="gauge-bg" d="M45 150 A105 105 0 0 1 255 150" pathLength="100"/>
+          <g id="gaugeTicks"></g>
+          <path class="gauge-fill" id="gaugeFill" d="M45 150 A105 105 0 0 1 255 150" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>
+          <g id="gaugeEnds">
+            <circle cx="45" cy="150" r="9.5" fill="#3ec1f0"/>
+            <circle cx="255" cy="150" r="9.5" fill="#2456e0"/>
+          </g>
+        </svg>
+        <div class="gauge-val">
+          <b id="gaugeVal">0</b>
+          <span>Mbps</span>
+        </div>
+      </div>
+
+      <div class="sp-metrics">
+        <div class="metric"><span>下载</span><b><em id="mDl">—</em><i>Mbps</i></b></div>
+        <div class="metric"><span>上传</span><b><em id="mUl">—</em><i>Mbps</i></b></div>
+        <div class="metric"><span>空载延迟</span><b><em id="mLat">—</em><i>ms</i></b></div>
+        <div class="metric"><span>抖动</span><b><em id="mJit">—</em><i>ms</i></b></div>
+        <div class="metric"><span>下载时延迟</span><b><em id="mDlLat">—</em><i>ms</i></b></div>
+        <div class="metric"><span>上传时延迟</span><b><em id="mUlLat">—</em><i>ms</i></b></div>
+      </div>
+    </div>
+
+    <div class="sp-loss">
+      丢包率：<b>浏览器无法测</b>（需要 UDP，网页测不到；可用客户端自带测试或 MTR）
+    </div>
+
+    <div class="sp-charts">
+      <div class="chart-card">
+        <div class="chart-head"><span>下载速度（Mbps）</span><b>峰值 <em id="peakDl">—</em></b></div>
+        <canvas class="chart-canvas" id="chartDl"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head"><span>上传速度（Mbps）</span><b>峰值 <em id="peakUl">—</em></b></div>
+        <canvas class="chart-canvas" id="chartUl"></canvas>
+      </div>
+      <div class="chart-card">
+        <div class="chart-head"><span>延迟（ms）</span><b>峰值 <em id="peakLat">—</em></b></div>
+        <canvas class="chart-canvas" id="chartLat"></canvas>
+      </div>
+    </div>
+    <p class="sp-note">下载 4 路 / 上传 3 路并发，分块轮询（下载每块 10 MB、上传每块 1 MB），一路传完立刻接着请求下一块。下载与上传各自最多跑 20 秒（和参考站一致：到量或到点先到者停，所以选 100 MB 时实际只传完 20 秒能传完的量）。平均速度剔除开头 2 秒爬坡段。仪表盘每 250ms 刷新一次，取最近 1.5 秒传输量的瞬时速度；最终成绩用稳态平均。空载延迟测 20 次取中位数（首个包当预热丢弃），满载期间每秒补一个延迟点，延迟散点只画空载那 20 个。数据源 Cloudflare Speed，走浏览器链路，与下方探针的 Node 链路可能不同。</p>
+  </section>
+
+  <section class="board scene-board">
+    <div class="board-head">
+      <h2>使用场景评分</h2>
+      <button class="rule-toggle" id="ruleToggle" aria-expanded="false">▸ 评分规则</button>
+    </div>
+    <div class="scene-grid">
+      <div class="scene"><span>网页与 AI 对话</span><b id="scWeb" class="none">未测速</b></div>
+      <div class="scene"><span>高清视频</span><b id="scVideo" class="none">未测速</b></div>
+      <div class="scene"><span>视频会议</span><b id="scMeet" class="none">未测速</b></div>
+      <div class="scene"><span>在线游戏</span><b id="scGame" class="none">未测速</b></div>
+    </div>
+    <div class="rules" id="rules" hidden>
+      <p><b>网页与 AI 对话：</b>延迟 &lt; 150 ms 且下载 ≥ 5 Mbps 为优秀；延迟 &lt; 300 ms 为良好。</p>
+      <p><b>高清视频：</b>下载 ≥ 25 Mbps 可流畅 4K（优秀），≥ 8 Mbps 可流畅 1080p（良好），≥ 3 Mbps 为一般。</p>
+      <p><b>视频会议：</b>延迟 &lt; 100 ms、抖动 &lt; 20 ms、上传 ≥ 3 Mbps 为优秀；延迟 &lt; 200 ms、上传 ≥ 1.5 Mbps 为良好。</p>
+      <p><b>在线游戏：</b>延迟 &lt; 50 ms 且抖动 &lt; 10 ms 为优秀；&lt; 100 ms 且抖动 &lt; 20 ms 为良好；&lt; 150 ms 为一般。</p>
+      <p class="dim">以上未覆盖的区间按“较差”处理。评分只根据本次测得的数字计算，不代表流媒体或账号地区解锁。</p>
+    </div>
+  </section>
+
+
+  <div id="groups"></div>
+
+  <footer class="foot">
+    <div class="foot-note">
+      <p>本机发起 HTTPS 请求，记录 TCP + TLS 握手到首字节的延迟，每个节点多轮取中位数；401 / 403 等响应同样视为“网络可达”。</p>
+      <p>评级：优秀 ≤100ms · 正常 ≤300ms · 较慢 ≤800ms · 很慢 &gt;800ms · 超时则不可达。柱条为每一轮探测，越高越慢。服务仅监听 127.0.0.1，不上传任何数据。</p>
+    </div>
+    <div class="foot-actions">
+      <button class="text-btn" id="exportBtn">导出 JSON</button>
+      <button class="text-btn" id="copyReportBtn">复制文字报告</button>
+    </div>
+  </footer>
+</main>
+
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div><h3>探测设置</h3><p>修改后在下一次测试生效</p></div>
+    <button class="icon-btn" id="drawerClose">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body">
+    <label class="field">
+      <span>每节点探测次数</span>
+      <select id="setProbes">
+        <option value="1">1 次（最快）</option>
+        <option value="3">3 次</option>
+        <option value="5">5 次（推荐）</option>
+        <option value="7">7 次（更稳）</option>
+      </select>
+    </label>
+    <label class="field">
+      <span>单次超时（毫秒）</span>
+      <input id="setTimeout" type="number" min="1000" max="15000" step="500">
+    </label>
+    <label class="field">
+      <span>并发数</span>
+      <input id="setConcurrency" type="number" min="1" max="24" step="1">
+    </label>
+    <label class="field">
+      <span>代理地址（可选）</span>
+      <input id="setProxy" type="text" placeholder="http://127.0.0.1:7890">
+    </label>
+    <p class="hint">留空即直接用本机网络。若使用 TUN / 全局代理，建议留空，探测会自然走系统路由。</p>
+    <p class="hint" id="envHint"></p>
+    <button class="btn primary full" id="saveSettings">保存设置</button>
+    <button class="btn full" id="saveAndRun">保存并重新测试</button>
+  </div>
+</aside>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="modal" id="modal">
+  <div class="modal-head">
+    <h3 id="modalTitle">详情</h3>
+    <button class="icon-btn" id="modalClose">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="modal-body" id="modalBody"></div>
+</div>
+
+<script src="/app.js"></script>
+<script src="/speed.js"></script>
+</body>
+</html>
+
+
+
+
